@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ai-automation-portfolio-black.vercel.app/sitemap.xml

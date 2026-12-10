@@ -162,12 +162,21 @@
     const data = new FormData(form);
     if (data.get("botcheck")) return; // spam trap
     const name = String(data.get("name") || "").trim();
-    if (!name || !String(data.get("message") || "").trim() || !/^\S+@\S+\.\S+$/.test(String(data.get("email") || ""))) {
-      say("Please fill in your name, a valid email and a message.", "err"); return;
+    const fields = [
+      [document.getElementById("f-name"), !name],
+      [document.getElementById("f-email"), !/^\S+@\S+\.\S+$/.test(String(data.get("email") || "").trim())],
+      [document.getElementById("f-message"), !String(data.get("message") || "").trim()],
+    ];
+    fields.forEach(([el, bad]) => el.setAttribute("aria-invalid", String(bad)));
+    const firstBad = fields.find(([, bad]) => bad);
+    if (firstBad) {
+      say("Please fill in your name, a valid email and a message.", "err");
+      firstBad[0].focus(); return;
     }
     if (String(data.get("access_key")).startsWith("YOUR_")) {
       say("The form is not connected yet. " + fallback, "err"); return;
     }
+    data.set("email", String(data.get("email")).trim());
     data.set("subject", "New portfolio message from " + name);
     button.disabled = true; button.textContent = "Sending..."; say("");
     try {
@@ -185,6 +194,8 @@
       button.disabled = false; button.textContent = "Send message";
     }
   });
+
+  form.addEventListener("input", (e) => { if (e.target.getAttribute && e.target.getAttribute("aria-invalid") === "true") e.target.setAttribute("aria-invalid", "false"); });
 
   document.getElementById("send-another").addEventListener("click", () => {
     success.hidden = true; form.hidden = false; say("");
